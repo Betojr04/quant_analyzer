@@ -1,0 +1,106 @@
+{% extends 'base.html' %} {% block content %}
+<section class="hero">
+  <div class="container hero-content">
+    <div class="hero-text">
+      <h1>Build Your Quant Edge</h1>
+      <p>
+        Upload your brokerage statements. Get hedge‑fund grade analytics, backed
+        by Python & SQL.
+      </p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, msg in messages %}
+      <p
+        style="color: {{ 'green' if category == 'success' else 'red' }}; font-weight:bold"
+      >
+        {{ msg }}
+      </p>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <form
+        action="{{ url_for('main.upload_statement') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        class="upload-form"
+      >
+        <label class="file-label">
+          <input
+            type="file"
+            name="statement"
+            accept="application/pdf"
+            required
+            onchange="updateFileName(this)"
+          />
+          <span id="file-name">Select PDF Statement</span>
+        </label>
+        <button type="submit" class="btn-primary">Process & Download</button>
+      </form>
+
+      {% if metrics %}
+      <div
+        style="
+          margin-top: 2rem;
+          background: #fff;
+          padding: 1rem;
+          border-radius: 8px;
+        "
+      >
+        <h3>Portfolio Metrics (as of {{ metrics.as_of }})</h3>
+        <ul>
+          <li>
+            <strong>Total Value:</strong> ${{ metrics.total_value|round(2) }}
+          </li>
+          <li>
+            <strong>Return:</strong> {{ (metrics.return_since_inception *
+            100)|round(2) }}%
+          </li>
+          <li>
+            <strong>Volatility:</strong> {{ (metrics.volatility * 100)|round(2)
+            }}%
+          </li>
+          <li>
+            <strong>Sharpe Ratio:</strong> {{ metrics.sharpe_ratio|round(2) }}
+          </li>
+          <li>
+            <strong>Max Drawdown:</strong> {{ (metrics.max_drawdown *
+            100)|round(2) }}%
+          </li>
+        </ul>
+        {% if benchmark %}
+        <h3>S&P 500 Benchmark</h3>
+        <ul>
+          <li>
+            <strong>Return:</strong> {{ (benchmark.return * 100)|round(2) }}%
+          </li>
+          <li>
+            <strong>Volatility:</strong> {{ (benchmark.volatility *
+            100)|round(2) }}%
+          </li>
+          <li>
+            <strong>Sharpe Ratio:</strong> {{ benchmark.sharpe_ratio|round(2) }}
+          </li>
+        </ul>
+        {% endif %}
+        <a
+          href="{{ url_for('main.download_master') }}"
+          class="btn-primary"
+          style="margin-top: 1rem"
+          >Download Excel</a
+        >
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script>
+  function updateFileName(input) {
+    const label = document.getElementById("file-name");
+    if (input.files && input.files[0]) {
+      label.textContent = input.files[0].name;
+    } else {
+      label.textContent = "Select PDF Statement";
+    }
+  }
+</script>
+{% endblock %}
